@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Прототип - Тарифы</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f0f0;
+            padding: 40px 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        /* Заголовок секции */
+        .section-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .section-header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            color: #222;
+        }
+
+        .section-header p {
+            color: #666;
+            font-size: 16px;
+        }
+
+        /* Переключатель периодов */
+        .period-switch {
+            display: flex;
+            justify-content: center;
+            gap: 0;
+            margin-bottom: 40px;
+        }
+
+        .period-switch input {
+            display: none;
+        }
+
+        .period-switch label {
+            padding: 12px 30px;
+            background: white;
+            border: 2px solid #ddd;
+            cursor: pointer;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s;
+        }
+
+        .period-switch label:first-of-type {
+            border-radius: 8px 0 0 8px;
+        }
+
+        .period-switch label:nth-of-type(2) {
+            border-left: none;
+            border-right: none;
+        }
+
+        .period-switch label:last-of-type {
+            border-radius: 0 8px 8px 0;
+        }
+
+        .period-switch input:checked + label {
+            background: #333;
+            color: white;
+            border-color: #333;
+        }
+
+        /* Сетка тарифов */
+        .tariff-grid {
+            display: none;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .tariff-grid.active {
+            display: grid;
+        }
+
+        /* Центрирование для сеток с 2 карточками (месячные) */
+        #grid-monthly {
+            grid-template-columns: repeat(2, 1fr);
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Карточка тарифа */
+        .tariff-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 30px 24px;
+            position: relative;
+        }
+
+        .tariff-card.featured {
+            border-color: #333;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .tariff-card.featured::before {
+            content: "ПОПУЛЯРНЫЙ";
+            position: absolute;
+            top: -14px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: white;
+            padding: 4px 16px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+        }
+
+        /* Заголовок тарифа */
+        .tariff-header {
+            text-align: center;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+            margin-bottom: 20px;
+        }
+
+        .tariff-name {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #222;
+        }
+
+        .tariff-description {
+            font-size: 13px;
+            color: #777;
+            min-height: 36px;
+        }
+
+        /* Цена */
+        .tariff-price {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .price-old {
+            font-size: 16px;
+            color: #999;
+            text-decoration: line-through;
+            margin-bottom: 4px;
+        }
+
+        .price-current {
+            font-size: 40px;
+            font-weight: bold;
+            color: #222;
+        }
+
+        .price-current .currency {
+            font-size: 24px;
+            color: #666;
+        }
+
+        .price-period {
+            font-size: 14px;
+            color: #999;
+            margin-top: 4px;
+        }
+
+        .discount-badge {
+            display: inline-block;
+            background: #ff4444;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 8px;
+        }
+
+        /* Список возможностей */
+        .features-list {
+            list-style: none;
+            margin-bottom: 24px;
+        }
+
+        .features-list li {
+            padding: 8px 0;
+            font-size: 14px;
+            color: #555;
+            position: relative;
+            padding-left: 28px;
+        }
+
+        .features-list li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+            font-size: 16px;
+            color: #4caf50;
+        }
+
+        .features-list li.disabled {
+            color: #ccc;
+        }
+
+        .features-list li.disabled::before {
+            content: "—";
+            color: #ddd;
+        }
+
+        /* Дополнительные модули */
+        .addons {
+            background: #f9f9f9;
+            padding: 16px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border: 1px dashed #ddd;
+        }
+
+        .addons-title {
+            font-size: 13px;
+            font-weight: bold;
+            color: #555;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .addon-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px 0;
+            font-size: 13px;
+        }
+
+        .addon-item input[type="checkbox"] {
+            margin-right: 8px;
+        }
+
+        .addon-item label {
+            flex: 1;
+            cursor: pointer;
+            color: #555;
+        }
+
+        .addon-price {
+            font-weight: bold;
+            color: #333;
+            white-space: nowrap;
+        }
+
+        .addon-item.disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        /* Кнопка */
+        .tariff-button {
+            width: 100%;
+            padding: 14px;
+            background: #333;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .tariff-button:hover {
+            background: #000;
+            transform: translateY(-2px);
+        }
+
+        .tariff-card.featured .tariff-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .tariff-card.featured .tariff-button:hover {
+            transform: translateY(-2px) scale(1.02);
+        }
+
+        /* Сравнительная таблица */
+        .comparison-section {
+            margin-top: 60px;
+            text-align: center;
+        }
+
+        .comparison-link {
+            display: inline-block;
+            padding: 12px 24px;
+            border: 2px solid #333;
+            border-radius: 6px;
+            color: #333;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .comparison-link:hover {
+            background: #333;
+            color: white;
+        }
+
+        /* === МОДАЛЬНОЕ ОКНО === */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 8px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            padding: 24px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 22px;
+            font-weight: bold;
+            color: #222;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 28px;
+            color: #999;
+            cursor: pointer;
+            line-height: 1;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+        .modal-close:hover {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .form-label .required {
+            color: #ff4444;
+        }
+
+        .form-input,
+        .form-textarea,
+        .form-select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: Arial, sans-serif;
+            transition: border-color 0.3s;
+        }
+
+        .form-input:focus,
+        .form-textarea:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-submit {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .form-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .form-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Сообщение об успехе */
+        .success-message {
+            display: none;
+            text-align: center;
+            padding: 40px 24px;
+        }
+
+        .success-message.active {
+            display: block;
+        }
+
+        .success-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+
+        .success-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #222;
+            margin-bottom: 12px;
+        }
+
+        .success-text {
+            color: #666;
+            margin-bottom: 24px;
+        }
+
+        .success-button {
+            padding: 12px 32px;
+            background: #333;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .success-button:hover {
+            background: #000;
+        }
+
+        /* Адаптив */
+        @media (max-width: 900px) {
+            .tariff-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .period-switch {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .period-switch label {
+                border-radius: 0 !important;
+                border: 2px solid #ddd !important;
+                margin-bottom: -2px;
+            }
+
+            .period-switch label:first-of-type {
+                border-radius: 8px 8px 0 0 !important;
+            }
+
+            .period-switch label:last-of-type {
+                border-radius: 0 0 8px 8px !important;
+            }
+
+            .modal-content {
+                max-height: 100vh;
+                border-radius: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Заголовок -->
+        <div class="section-header">
+            <h1>Тарифы Контур.Фокус</h1>
+            <p>Гибкие условия для бизнеса любого размера</p>
+        </div>
+
+        <!-- Переключатель периодов -->
+        <div class="period-switch">
+            <input type="radio" name="period" id="yearly" checked>
+            <label for="yearly">На год <small>(скидка 7%)</small></label>
+
+            <input type="radio" name="period" id="monthly">
+            <label for="monthly">На месяц</label>
+
+            <input type="radio" name="period" id="special">
+            <label for="special">Специальные</label>
+        </div>
+
+        <!-- Годовые тарифы -->
+        <div class="tariff-grid active" id="grid-yearly">
+            <!-- Базовый -->
+            <div class="tariff-card">
+                <div class="tariff-header">
+                    <div class="tariff-name">Базовый</div>
+                    <div class="tariff-description">Для базовых проверок контрагентов</div>
+                </div>
+
+                <div class="tariff-price">
+                    <div class="price-old">
+                        33 500 ₽
+                        <span class="discount-badge">-7%</span>
+                    </div>
+                    <div class="price-current">
+                        31 155 <span class="currency">₽</span>
+                    </div>
+                    <div class="price-period">за год</div>
+                </div>
+
+                <ul class="features-list">
+                    <li>Безлимит проверок</li>
+                    <li>Выписка из ЕГРЮЛ/ЕГРИП</li>
+                    <li>30+ источников данных</li>
+                    <li>Мониторинг 30 контрагентов</li>
+                    <li>Экспресс-отчеты</li>
+                    <li class="disabled">Анализ связей</li>
+                    <li class="disabled">Проверка физлиц</li>
+                    <li class="disabled">ИИ-ассистент</li>
+                </ul>
+
+                <button class="tariff-button" data-tariff="Базовый (год)">Выбрать тариф</button>
+            </div>
+
+            <!-- Премиум (Featured) -->
+            <div class="tariff-card featured">
+                <div class="tariff-header">
+                    <div class="tariff-name">Премиум</div>
+                    <div class="tariff-description">Для углублённых проверок и аналитики</div>
+                </div>
+
+                <div class="tariff-price">
+                    <div class="price-old">
+                        89 000 ₽
+                        <span class="discount-badge">-7%</span>
+                    </div>
+                    <div class="price-current">
+                        82 770 <span class="currency">₽</span>
+                    </div>
+                    <div class="price-period">за год</div>
+                </div>
+
+                <ul class="features-list">
+                    <li>Безлимит проверок</li>
+                    <li>Выписка из ЕГРЮЛ/ЕГРИП</li>
+                    <li>30+ источников данных</li>
+                    <li>Мониторинг 1000 контрагентов</li>
+                    <li>Экспресс-отчеты</li>
+                    <li>Анализ связей и списков</li>
+                    <li>Проверка физлиц</li>
+                    <li class="disabled">ИИ-ассистент</li>
+                </ul>
+
+                <button class="tariff-button" data-tariff="Премиум (год)">Выбрать тариф</button>
+            </div>
+
+            <!-- Корпорация -->
+            <div class="tariff-card">
+                <div class="tariff-header">
+                    <div class="tariff-name">Корпорация</div>
+                    <div class="tariff-description">Для серьёзных проверок с ИИ</div>
+                </div>
+
+                <div class="tariff-price">
+                    <div class="price-old">
+                        115 000 ₽
+                        <span class="discount-badge">-7%</span>
+                    </div>
+                    <div class="price-current">
+                        106 950 <span class="currency">₽</span>
+                    </div>
+                    <div class="price-period">за год</div>
+                </div>
+
+                <ul class="features-list">
+                    <li>Все из Премиум +</li>
+                    <li>Расширенная выгрузка</li>
+                    <li>Отчеты по регламенту</li>
+                    <li>ИИ-ассистент</li>
+                    <li>Приоритетная поддержка</li>
+                    <li>Персональный менеджер</li>
+                    <li>Обучение команды</li>
+                    <li>API-интеграция</li>
+                </ul>
+
+                <button class="tariff-button" data-tariff="Корпорация (год)">Выбрать тариф</button>
+            </div>
+        </div>
+
+        <!-- Месячные тарифы -->
+        <div class="tariff-grid" id="grid-monthly">
+            <div class="tariff-card">
+                <div class="tariff-header">
+                    <div class="tariff-name">Базовый</div>
+                    <div class="tariff-description">Помесячная оплата</div>
+                </div>
+                <div class="tariff-price">
+                    <div class="price-current">
+                        3 990 <span class="currency">₽</span>
+                    </div>
+                    <div class="price-period">в месяц</div>
+                </div>
+                <ul class="features-list">
+                    <li>Базовый функционал</li>
+                    <li>Без долгосрочных обязательств</li>
+                    <li>Мониторинг 30 контрагентов</li>
+                </ul>
+                <button class="tariff-button" data-tariff="Базовый (месяц)">Выбрать тариф</button>
+            </div>
+
+            <div class="tariff-card featured">
+                <div class="tariff-header">
+                    <div class="tariff-name">Премиум</div>
+                    <div class="tariff-description">Помесячная оплата</div>
+                </div>
+                <div class="tariff-price">
+                    <div class="price-current">
+                        9 900 <span class="currency">₽</span>
+                    </div>
+                    <div class="price-period">в месяц</div>
+                </div>
+                <ul class="features-list">
+                    <li>Расширенный функционал</li>
+                    <li>Без долгосрочных обязательств</li>
+                    <li>Мониторинг 1000 контрагентов</li>
+                </ul>
+                <button class="tariff-button" data-tariff="Премиум (месяц)">Выбрать тариф</button>
+            </div>
+        </div>
+
+        <!-- Специальные тарифы -->
+        <div class="tariff-grid" id="grid-special">
+            <div class="tariff-card">
+                <div class="tariff-header">
+                    <div class="tariff-name">Разовый</div>
+                    <div class="tariff-description">Доступ на 24 часа</div>
+                </div>
+                <div class="tariff-price">
+                    <div class="price-current" style="margin-top: 50px;">
+                        1 900 <span class="currency">₽</span>
+                    </div>
+                </div>
+                <ul class="features-list">
+                    <li>Одноразовый доступ</li>
+                    <li>Проверка по всем источникам</li>
+                    <li>Без подписки</li>
+                </ul>
+                <button class="tariff-button" data-tariff="Разовый">Купить доступ</button>
+            </div>
+
+            <div class="tariff-card featured">
+                <div class="tariff-header">
+                    <div class="tariff-name">Бизнес</div>
+                    <div class="tariff-description">25 суток в год</div>
+                </div>
+                <div class="tariff-price">
+                    <div class="price-old">33 500 ₽  <span class="discount-badge">-7%</span> </div>
+                    <div class="price-current">
+                        31 155 <span class="currency">₽</span>
+                    </div>
+                </div>
+                <ul class="features-list">
+                    <li>Гибкое использование</li>
+                    <li>Безлимитный мониторинг</li>
+                    <li>Экономия бюджета</li>
+                </ul>
+                <button class="tariff-button" data-tariff="Бизнес">Выбрать тариф</button>
+            </div>
+
+            <div class="tariff-card">
+                <div class="tariff-header">
+                    <div class="tariff-name">Квартальный</div>
+                    <div class="tariff-description">Доступ на 3 месяца</div>
+                </div>
+                <div class="tariff-price">
+                    <div class="price-old">29 000 ₽ <span class="discount-badge">-7%</span> </div>
+                    <div class="price-current">
+                        26 970 <span class="currency">₽</span>
+                    </div>
+                </div>
+                <ul class="features-list">
+                    <li>Все возможности</li>
+                    <li>Проверка РФ и СНГ</li>
+                    <li>Зарубежные справки</li>
+                </ul>
+                <button class="tariff-button" data-tariff="Квартальный">Выбрать тариф</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно -->
+    <div class="modal-overlay" id="modal">
+        <div class="modal-content">
+            <!-- Форма -->
+            <div id="formContainer">
+                <div class="modal-header">
+                    <h2 class="modal-title">Заявка на подключение</h2>
+                    <button class="modal-close" id="closeModal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <form id="contactForm">
+                        <div class="form-group">
+                            <label class="form-label">Имя <span class="required">*</span></label>
+                            <input type="text" class="form-input" name="name" required placeholder="Введите ваше имя">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Email <span class="required">*</span></label>
+                            <input type="email" class="form-input" name="email" required placeholder="example@mail.ru">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Телефон <span class="required">*</span></label>
+                            <input type="tel" class="form-input" name="phone" required placeholder="+7 (___) ___-__-__">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Название компании</label>
+                            <input type="text" class="form-input" name="company" placeholder="ООО «Ваша компания»">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Выбранный тариф</label>
+                            <input type="text" class="form-input" name="tariff" id="selectedTariff" readonly>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Комментарий</label>
+                            <textarea class="form-textarea" name="comment" placeholder="Дополнительная информация или вопросы"></textarea>
+                        </div>
+
+                        <button type="submit" class="form-submit">Отправить заявку</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Сообщение об успехе -->
+            <div class="success-message" id="successMessage">
+                <div class="success-icon">✅</div>
+                <h3 class="success-title">Заявка отправлена!</h3>
+                <p class="success-text">Мы свяжемся с вами в ближайшее время для обсуждения деталей подключения.</p>
+                <button class="success-button" id="closeSuccess">Закрыть</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Переключение между сетками тарифов
+        const radios = document.querySelectorAll('input[name="period"]');
+        const grids = document.querySelectorAll('.tariff-grid');
+
+        radios.forEach(radio => {
+            radio.addEventListener('change', () => {
+                grids.forEach(grid => grid.classList.remove('active'));
+
+                if (radio.id === 'yearly') {
+                    document.getElementById('grid-yearly').classList.add('active');
+                } else if (radio.id === 'monthly') {
+                    document.getElementById('grid-monthly').classList.add('active');
+                } else if (radio.id === 'special') {
+                    document.getElementById('grid-special').classList.add('active');
+                }
+            });
+        });
+
+        // Простой калькулятор для чекбоксов (прототип)
+        document.querySelectorAll('.addon-item input[type="checkbox"]').forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                console.log('Addon toggled:', this.id, this.checked);
+            });
+        });
+
+        // === МОДАЛЬНОЕ ОКНО ===
+        const modal = document.getElementById('modal');
+        const closeModalBtn = document.getElementById('closeModal');
+        const contactForm = document.getElementById('contactForm');
+        const formContainer = document.getElementById('formContainer');
+        const successMessage = document.getElementById('successMessage');
+        const closeSuccessBtn = document.getElementById('closeSuccess');
+        const selectedTariffInput = document.getElementById('selectedTariff');
+
+        // Открытие модального окна при клике на кнопку тарифа
+        document.querySelectorAll('.tariff-button').forEach(button => {
+            button.addEventListener('click', function() {
+                const tariffName = this.getAttribute('data-tariff');
+                selectedTariffInput.value = tariffName;
+                modal.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            });
+        });
+
+        // Закрытие модального окна
+        function closeModal() {
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+
+            // Сброс формы и показ формы
+            setTimeout(() => {
+                formContainer.style.display = 'block';
+                successMessage.classList.remove('active');
+                contactForm.reset();
+            }, 300);
+        }
+
+        closeModalBtn.addEventListener('click', closeModal);
+        closeSuccessBtn.addEventListener('click', closeModal);
+
+        // Закрытие при клике на overlay
+        modal.addEventListener('click', function(e) {
+            if (e.target === modal) {
+                closeModal();
+            }
+        });
+
+        // Закрытие по ESC
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && modal.classList.contains('active')) {
+                closeModal();
+            }
+        });
+
+        // Обработка отправки формы
+        contactForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            // Имитация отправки
+            const submitBtn = contactForm.querySelector('.form-submit');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Отправка...';
+
+            setTimeout(() => {
+                // Скрываем форму и показываем сообщение об успехе
+                formContainer.style.display = 'none';
+                successMessage.classList.add('active');
+
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Отправить заявку';
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
